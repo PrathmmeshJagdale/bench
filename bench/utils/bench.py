@@ -349,6 +349,12 @@ def restart_supervisor_processes(bench_path=".", web_workers=False, _raise=False
 			sudo = "sudo "
 			supervisor_status = get_cmd_output("sudo supervisorctl status", cwd=bench_path)
 
+		# reread and update supervisor so it picks up newly generated conf
+		# fixes: restart failing with "no such file" after switch-branch / bench update
+		bench.run(f"{sudo}supervisorctl reread", _raise=False)
+		bench.run(f"{sudo}supervisorctl update", _raise=False)
+		supervisor_status = get_cmd_output(f"{sudo}supervisorctl status", cwd=bench_path)
+
 		if web_workers and f"{bench_name}-web:" in supervisor_status:
 			groups = [f"{bench_name}-web:\t"]
 
